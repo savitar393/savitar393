@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 850 56" width="850" height="56" role="img" aria-label="Animated decorative wave divider">
+  <defs>
+    <linearGradient id="ftr-light-w1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#0d9488" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="ftr-light-w2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#0284c7" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#6366f1" stop-opacity="0.16"/>
+    </linearGradient>
+    <clipPath id="ftr-light-clip">
+      <rect x="0" y="0" width="850" height="56" rx="12"/>
+    </clipPath>
+  </defs>
+  <style>
+    @keyframes fSlide1 {
+      0% { transform: translateX(0px); }
+      100% { transform: translateX(-850px); }
+    }
+    @keyframes fSlide2 {
+      0% { transform: translateX(-850px); }
+      100% { transform: translateX(0px); }
+    }
+    .fw1 { animation: fSlide1 10s linear infinite; }
+    .fw2 { animation: fSlide2 14s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .fw1, .fw2 { animation: none; }
+    }
+  </style>
+  <g clip-path="url(#ftr-light-clip)">
+    <g class="fw2">
+      <path d="M0 24 Q212.5 4 425 24 T850 24 T1275 24 T1700 24 L1700 56 L0 56 Z" fill="url(#ftr-light-w2)"/>
+    </g>
+    <g class="fw1">
+      <path d="M0 30 Q212.5 48 425 30 T850 30 T1275 30 T1700 30 L1700 56 L0 56 Z" fill="url(#ftr-light-w1)"/>
+    </g>
+  </g>
+</svg>
