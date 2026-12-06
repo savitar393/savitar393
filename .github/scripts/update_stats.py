@@ -5,8 +5,12 @@ import argparse
 import json
 import math
 import os
+import sys
 import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from seasonal_theme import SEASON_PALETTES, resolve_season
 
 USERNAME = os.environ.get("GITHUB_USERNAME", "savitar393")
 DISPLAY_NAME = os.environ.get("DISPLAY_NAME", "Rafah Taqy")
@@ -133,29 +137,18 @@ def fetch_github_stats(username: str, token: str) -> dict:
     }
 
 
-def render_stats_svg(stats: dict, theme: str) -> str:
-    if theme == "dark":
-        bg = "#0f172a"
-        bg2 = "#111c33"
-        border = "#1e293b"
-        title_color = "#38bdf8"
-        icon_color = "#2dd4bf"
-        text_color = "#e2e8f0"
-        value_color = "#f8fafc"
-        ring_track = "#1e293b"
-        ring_color = "#38bdf8"
-        ring_color2 = "#2dd4bf"
-    else:
-        bg = "#f8fafc"
-        bg2 = "#f1f5f9"
-        border = "#cbd5e1"
-        title_color = "#0284c7"
-        icon_color = "#0d9488"
-        text_color = "#334155"
-        value_color = "#0f172a"
-        ring_track = "#dbeafe"
-        ring_color = "#0284c7"
-        ring_color2 = "#0d9488"
+def render_stats_svg(stats: dict, theme: str, season: str = "winter") -> str:
+    p = SEASON_PALETTES[season][theme]
+    bg = p["stats_bg1"]
+    bg2 = p["stats_bg2"]
+    border = p["stats_border"]
+    title_color = p["stats_title"]
+    icon_color = p["stats_icon"]
+    text_color = p["stats_text"]
+    value_color = p["stats_value"]
+    ring_track = p["stats_ring_track"]
+    ring_color = p["stats_ring1"]
+    ring_color2 = p["stats_ring2"]
 
     radius = 40.0
     circumference = 2.0 * math.pi * radius
@@ -302,6 +295,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--username", default=USERNAME)
     parser.add_argument("--out-dir", default="assets")
+    parser.add_argument("--season", default=os.environ.get("SEASON", "auto"))
+    parser.add_argument("--date", default=None)
     parser.add_argument("--stars", type=int)
     parser.add_argument("--commits", type=int)
     parser.add_argument("--prs", type=int)
@@ -335,12 +330,13 @@ def main():
     else:
         raise SystemExit("Provide GITHUB_TOKEN env var or explicit stat CLI arguments.")
 
+    season = resolve_season(args.season, args.date)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     for theme in ("dark", "light"):
         target = out_dir / f"github-stats-{theme}.svg"
-        target.write_text(render_stats_svg(stats, theme), encoding="utf-8", newline="\n")
-        print(f"Wrote {target} (rank={stats['rank']}, commits={stats['commits']})")
+        target.write_text(render_stats_svg(stats, theme, season), encoding="utf-8", newline="\n")
+        print(f"Wrote {target} (season={season}, rank={stats['rank']}, commits={stats['commits']})")
 
 
 if __name__ == "__main__":

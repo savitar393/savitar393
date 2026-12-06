@@ -1,33 +1,68 @@
-name: Update GitHub Stats
+name: Update Profile
 
 on:
   schedule:
     - cron: "0 0 * * *"
   workflow_dispatch:
+    inputs:
+      season:
+        description: "Seasonal theme override (auto follows the calendar)"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - spring
+          - summer
+          - autumn
+          - winter
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/update-stats.yml"
+      - ".github/scripts/**"
 
 permissions:
   contents: write
 
+concurrency:
+  group: update-profile
+  cancel-in-progress: false
+
 jobs:
-  update-stats:
+  update-profile:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Generate dark and light stats SVGs
+      - name: Generate seasonal header, footer, and GitHub stats SVGs
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: savitar393
           DISPLAY_NAME: Rafah Taqy
-        run: python3 .github/scripts/update_stats.py --out-dir assets
+          SEASON: ${{ inputs.season || 'auto' }}
+        run: |
+          python3 .github/scripts/seasonal_theme.py --season "$SEASON" --out-dir assets
+          python3 .github/scripts/update_stats.py --season "$SEASON" --out-dir assets
 
-      - name: Commit updated stats SVGs
+      - name: Commit updated seasonal & stats SVGs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/github-stats-dark.svg assets/github-stats-light.svg
+          git add assets/header-dark.svg assets/header-light.svg assets/footer-dark.svg assets/footer-light.svg assets/github-stats-dark.svg assets/github-stats-light.svg
           if ! git diff --cached --quiet; then
-            git commit -m "chore: update GitHub stats SVGs"
+            git commit -m "chore: update seasonal theme and GitHub stats SVGs"
             git push
           fi
+
+      - name: Grow seasonal git-bonsai
+        uses: egorthinks/git-bonsai@bec04c39f62731fdb28c3b82322ef21cbf3bdfac # main
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          user: savitar393
+          output-dir: assets/bonsai
+          season: ${{ inputs.season || 'auto' }}
+          commit: "true"
+          commit-message: "chore: tend the bonsai 🌳"

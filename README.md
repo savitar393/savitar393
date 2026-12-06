@@ -41,6 +41,17 @@
   </picture>
 </p>
 
+### 🌳 Git Bonsai
+
+<p align="center">
+  <a href="https://github.com/egorthinks/git-bonsai" target="_blank" rel="noreferrer">
+    <img src="assets/bonsai/bonsai-growth.gif" width="360" alt="Rafah Taqy's GitHub Bonsai" />
+  </a>
+</p>
+<p align="center">
+  <sub>Grown from my GitHub history and updated daily with the seasons via <a href="https://github.com/egorthinks/git-bonsai">git-bonsai</a>.</sub>
+</p>
+
 <br>
 
 <picture>
